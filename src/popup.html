@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Quick Tab Switch</title>
+  </head>
+  <body>
+    <main class="app">
+      <header class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m21 21-4.35-4.35m2.35-5.15a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z" />
+        </svg>
+        <input
+          id="query"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="输入标题、网址或拼音；空格添加条件"
+          aria-label="搜索打开的标签页"
+        />
+        <kbd>Esc</kbd>
+      </header>
+      <div class="status" id="status" aria-live="polite">正在读取标签页…</div>
+      <ul id="results" class="results" role="listbox" aria-label="匹配的标签页"></ul>
+      <footer>
+        <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+        <span><kbd id="previous-shortcut-hint">Alt+P</kbd><kbd id="next-shortcut-hint">Alt+N</kbd> 上下</span>
+        <span><kbd id="activate-shortcut-hint">Enter</kbd> 切换</span>
+        <span><kbd>空格</kbd> 继续过滤</span>
+        <button id="open-settings" type="button" title="快捷键设置" aria-label="打开快捷键设置">⚙</button>
+      </footer>
+    </main>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

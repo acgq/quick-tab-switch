@@ -1,0 +1,27 @@
+{
+  "name": "quick-tab-switch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A fast browser tab switcher with fuzzy, Pinyin, and space-separated filtering.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run build:chrome && npm run build:firefox",
+    "build:chrome": "TARGET=chrome vite build && node scripts/prepare-manifest.js chrome",
+    "build:firefox": "TARGET=firefox vite build && node scripts/prepare-manifest.js firefox",
+    "package:release": "bash scripts/package-release.sh",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "pinyin-pro": "^3.27.0"
+  },
+  "devDependencies": {
+    "vite": "^6.1.0",
+    "vitest": "^3.2.7"
+  }
+}

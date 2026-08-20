@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Quick Tab Switch 设置</title>
+  </head>
+  <body>
+    <main class="settings">
+      <header>
+        <div class="logo"><img src="/icons/96.png" alt="" /></div>
+        <div>
+          <h1>Quick Tab Switch</h1>
+          <p>个性化键盘操作</p>
+        </div>
+      </header>
+
+      <section>
+        <div class="section-heading">
+          <div>
+            <h2>浏览器快捷键</h2>
+            <p>在浏览器任意页面打开标签页切换器。</p>
+          </div>
+        </div>
+        <div class="shortcut-row">
+          <div>
+            <strong>打开切换器</strong>
+            <small id="global-help">正在读取浏览器设置…</small>
+          </div>
+          <input id="global-shortcut" class="recorder" readonly aria-label="打开切换器快捷键" />
+          <button id="native-shortcuts" class="secondary" type="button">浏览器设置</button>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-heading">
+          <div>
+            <h2>弹窗内快捷键</h2>
+            <p>点击快捷键框，然后按下新的组合键。字母和数字需要搭配 Ctrl、Alt 或 Command。</p>
+          </div>
+          <button id="reset-popup" class="secondary" type="button">恢复默认</button>
+        </div>
+        <div id="popup-shortcuts" class="shortcut-list"></div>
+      </section>
+
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+    </main>
+    <script type="module" src="/options.js"></script>
+  </body>
+</html>
