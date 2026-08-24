@@ -32,6 +32,17 @@ describe('searchTabs', () => {
     expect(result.matchedTitleIndices).toEqual([7, 8])
   })
 
+  it('only starts a full-Pinyin match at the beginning of a syllable', () => {
+    const webpage = [
+      createSearchDocument({ id: 4, title: '网页', url: '', lastAccessed: 0 }),
+    ]
+
+    expect(searchTabs(webpage, 'wang')[0].tab.id).toBe(4)
+    expect(searchTabs(webpage, 'wa')[0].tab.id).toBe(4)
+    expect(searchTabs(webpage, 'ang')).toEqual([])
+    expect(searchTabs(webpage, 'g')).toEqual([])
+  })
+
   it('requires every space-separated term to match', () => {
     expect(searchTabs(tabs, 'baidu shanghai').map((item) => item.tab.id)).toEqual([2])
     expect(searchTabs(tabs, 'baidu beijing')).toEqual([])

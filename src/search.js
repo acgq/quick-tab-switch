@@ -18,11 +18,12 @@ function appendMappedText(target, value, titleIndex) {
 }
 
 function titlePinyin(title) {
-  const full = { text: '', titleMap: [] }
+  const full = { text: '', titleMap: [], syllableStarts: [] }
   const initials = { text: '', titleMap: [] }
   const details = pinyin(title, { toneType: 'none', type: 'all' })
 
   details.forEach((detail, titleIndex) => {
+    if (detail.isZh) full.syllableStarts.push(full.text.length)
     appendMappedText(full, detail.result, titleIndex)
     appendMappedText(initials, detail.first, titleIndex)
   })
@@ -86,13 +87,30 @@ export function fuzzyScore(pattern, text) {
   return fuzzyMatch(pattern, text)?.score ?? null
 }
 
+function pinyinMatch(pattern, field) {
+  let matchAt = field.text.indexOf(pattern)
+
+  while (matchAt !== -1 && !field.syllableStarts.includes(matchAt)) {
+    matchAt = field.text.indexOf(pattern, matchAt + 1)
+  }
+
+  if (matchAt === -1) return null
+
+  return {
+    score: 190 - matchAt * 0.3 - (field.text.length - pattern.length) * 0.01,
+    indices: Array.from({ length: pattern.length }, (_, index) => matchAt + index),
+  }
+}
+
 function scoreToken(token, fields) {
   let best = null
   let kind = null
   let titleIndices = []
 
   for (const field of fields) {
-    const match = fuzzyMatch(token, field.text)
+    const match = field.kind === 'pinyin'
+      ? pinyinMatch(token, field)
+      : fuzzyMatch(token, field.text)
     if (match !== null && (best === null || match.score * field.weight > best)) {
       best = match.score * field.weight
       kind = field.kind
