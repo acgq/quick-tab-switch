@@ -1,8 +1,9 @@
 import './styles.css'
-import { createSearchDocument, searchTabs } from './search.js'
+import { createSearchDocument, searchTabs, visibleUrl } from './search.js'
 import { formatTabDate, TAB_METADATA_KEY } from './tab-metadata.js'
 import { browserApi } from './webextension-api.js'
 import { navigationDirection } from './navigation.js'
+import { markCurrentWindowTabs } from './tab-window.js'
 import {
   DEFAULT_SHORTCUTS,
   matchesShortcut,
@@ -19,15 +20,6 @@ let documents = []
 let results = []
 let selectedIndex = 0
 let shortcuts = { ...DEFAULT_SHORTCUTS }
-
-function displayUrl(rawUrl = '') {
-  try {
-    const url = new URL(rawUrl)
-    return `${url.hostname}${url.pathname === '/' ? '' : url.pathname}`
-  } catch {
-    return rawUrl
-  }
-}
 
 function faviconUrl(tab) {
   return tab.favIconUrl || ''
@@ -78,7 +70,7 @@ function createTabItem(result, index) {
   const meta = document.createElement('div')
   meta.className = 'meta'
   const url = document.createElement('span')
-  url.textContent = displayUrl(tab.url)
+  url.textContent = visibleUrl(tab.url)
   meta.append(url)
 
   if (matchedBy.includes('pinyin') || matchedBy.includes('initials')) {
@@ -105,12 +97,14 @@ function createTabItem(result, index) {
   lastOpened.title = '标签页最近一次成为活动标签的时间'
   dates.append(created, lastOpened)
 
-  const windowBadge = document.createElement('span')
-  windowBadge.className = 'window-badge'
-  windowBadge.textContent = tab.currentWindow ? '当前窗口' : '其他窗口'
-
   copy.append(dates)
-  item.append(icon, copy, windowBadge)
+  item.append(icon, copy)
+  if (tab.activeCurrentTab) {
+    const activeBadge = document.createElement('span')
+    activeBadge.className = 'active-badge'
+    activeBadge.textContent = '激活中'
+    item.append(activeBadge)
+  }
   item.addEventListener('mouseenter', () => select(index))
   item.addEventListener('click', () => activate(index))
   return item
@@ -179,9 +173,9 @@ settingsButton.addEventListener('click', () => browserApi.runtime.openOptionsPag
 
 async function start() {
   try {
-    const [tabs, currentWindow, stored] = await Promise.all([
+    const [tabs, currentWindowTabs, stored] = await Promise.all([
       browserApi.tabs.query({}),
-      browserApi.windows.getCurrent(),
+      browserApi.tabs.query({ currentWindow: true }),
       browserApi.storage.local.get([TAB_METADATA_KEY, SHORTCUT_SETTINGS_KEY]),
     ])
     const metadata = stored[TAB_METADATA_KEY] || {}
@@ -190,10 +184,9 @@ async function start() {
     document.querySelector('#next-shortcut-hint').textContent = shortcuts.next
     document.querySelector('#activate-shortcut-hint').textContent = shortcuts.activate
     const observedAt = Date.now()
-    documents = tabs.map((tab) =>
+    documents = markCurrentWindowTabs(tabs, currentWindowTabs).map((tab) =>
       createSearchDocument({
         ...tab,
-        currentWindow: tab.windowId === currentWindow.id,
         createdAt: metadata[tab.id]?.createdAt || observedAt,
         createdAtEstimated: metadata[tab.id]?.createdAtEstimated ?? true,
         lastOpenedAt:

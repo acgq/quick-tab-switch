@@ -43,12 +43,44 @@ describe('searchTabs', () => {
     expect(searchTabs(webpage, 'g')).toEqual([])
   })
 
+  it('only matches consecutive Pinyin initials', () => {
+    const documents = [
+      createSearchDocument({ id: 4, title: '北京大学', url: '', lastAccessed: 0 }),
+      createSearchDocument({ id: 5, title: '百 - 度', url: '', lastAccessed: 0 }),
+    ]
+
+    expect(searchTabs(documents, 'bj')[0].tab.id).toBe(4)
+    expect(searchTabs(documents, 'bd')).toEqual([])
+  })
+
   it('requires every space-separated term to match', () => {
     expect(searchTabs(tabs, 'baidu shanghai').map((item) => item.tab.id)).toEqual([2])
     expect(searchTabs(tabs, 'baidu beijing')).toEqual([])
   })
 
   it('still supports fuzzy matching for Latin text', () => {
-    expect(searchTabs(tabs, 'gh pr')[0].tab.id).toBe(3)
+    const result = searchTabs(tabs, 'gh pr')[0]
+
+    expect(result.tab.id).toBe(3)
+    expect(result.matchedBy).toEqual(['title'])
+    expect(result.matchedTitleIndices).toEqual([0, 3, 7, 12])
+  })
+
+  it('only matches contiguous text in the visible URL', () => {
+    const documents = [
+      createSearchDocument({
+        id: 4,
+        title: 'OneBarrier 容错',
+        url: 'https://www.google.com/search?q=kzcx',
+      }),
+      createSearchDocument({
+        id: 5,
+        title: 'Unrelated page',
+        url: 'https://example.com/k-one/z-two/c-three/x-four',
+      }),
+    ]
+
+    expect(searchTabs(documents, 'google')[0].tab.id).toBe(4)
+    expect(searchTabs(documents, 'kzcx')).toEqual([])
   })
 })

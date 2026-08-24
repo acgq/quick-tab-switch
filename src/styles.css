@@ -54,8 +54,7 @@ kbd { padding: 2px 6px; border: 1px solid #d7dce7; border-bottom-width: 2px; bor
 .dates { display: flex; gap: 12px; margin-top: 4px; color: #a0a7b6; font-size: 10px; font-variant-numeric: tabular-nums; }
 .dates time { white-space: nowrap; }
 .badge { flex: none; padding: 1px 5px; border-radius: 4px; color: #6268d9; background: #eeeeff; font-size: 10px; }
-.window-badge { color: #9aa2b1; font-size: 11px; white-space: nowrap; }
-.selected .window-badge { color: #666cd7; }
+.active-badge { color: #666cd7; font-size: 11px; white-space: nowrap; }
 
 footer { display: flex; flex: none; gap: 18px; padding: 10px 16px 12px; border-top: 1px solid #e7eaf1; color: #8b94a5; background: rgb(255 255 255 / 82%); font-size: 11px; }
 footer span { display: flex; gap: 4px; align-items: center; }
@@ -69,7 +68,8 @@ footer button:hover { color: #5f65d8; }
   .search-wrap:focus-within { border-color: #8a8ffc; box-shadow: 0 0 0 3px rgb(138 143 252 / 13%); }
   #query, .title { color: #edf0f8; }
   .title mark { color: #f2f3ff; background: #555a9a; }
-  #query::placeholder, .status, .meta, .dates, .window-badge, footer { color: #949daf; }
+  #query::placeholder, .status, .meta, .dates, footer { color: #949daf; }
+  .active-badge { color: #aeb2ff; }
   kbd { border-color: #494f5e; color: #adb5c5; background: #303541; }
   .result.selected { background: #343854; }
   .favicon-wrap { background: #303541; box-shadow: none; }
